@@ -1,0 +1,21 @@
+{
+  "korailUrl": "https://www.korail.com/ticket/search/general",
+  "chromeProfilePath": "",
+  "trip": {
+    "departureStation": "서울",
+    "arrivalStation": "부산",
+    "date": "2026-06-01",
+    "departureTimeFrom": "03:00",
+    "departureTimeTo": "06:00",
+    "passengers": 1,
+    "trainTypes": ["KTX"],
+    "seatType": "일반실"
+  },
+  "polling": {
+    "intervalSeconds": 30,
+    "jitterSeconds": 5,
+    "runFrom": "02:55",
+    "runUntil": "03:30",
+    "maxAttempts": 100
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ktx-waitlist-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "^1.45.0"
+  }
+}

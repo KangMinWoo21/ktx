@@ -1,0 +1,33 @@
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { homedir } from "node:os";
+
+const require = createRequire(import.meta.url);
+
+function loadPlaywright() {
+  try {
+    return require("playwright");
+  } catch (error) {
+    const nodeModules = process.env.KTX_NODE_MODULES;
+    if (nodeModules) {
+      return require(join(nodeModules, "playwright"));
+    }
+    throw error;
+  }
+}
+
+export function defaultChromeProfilePath() {
+  return join(homedir(), "AppData", "Local", "Google", "Chrome", "User Data");
+}
+
+export async function launchChromeContext(config, logger) {
+  const { chromium } = loadPlaywright();
+  const userDataDir = config.chromeProfilePath?.trim() || defaultChromeProfilePath();
+  await logger.info("launching chrome", { userDataDir });
+
+  return chromium.launchPersistentContext(userDataDir, {
+    channel: "chrome",
+    headless: false,
+    viewport: { width: 1400, height: 900 }
+  });
+}
