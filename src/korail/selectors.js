@@ -10,12 +10,11 @@ export const labels = {
 
 export const selectors = {
   body: "body",
-  departureStation: "input[name='departureStation']",
-  arrivalStation: "input[name='arrivalStation']",
-  date: "input[name='departureDate']",
-  departureTime: "select[name='departureTime']",
-  passengers: "select[name='passengerCount']",
-  searchButton: "button[type='submit']",
+  departureStation: "input[name='txtGoStart']",
+  arrivalStation: "input[name='txtGoEnd']",
+  date: "input[name='startDate']",
+  passengersButton: "a[title='인원']",
+  searchButton: "button.btn_lookup",
   trainRows: "table tbody tr",
   waitlistAction: `text=${labels.waitlist}`,
   confirmButtons: [

@@ -8,11 +8,19 @@ function loadPlaywright() {
   try {
     return require("playwright");
   } catch (error) {
-    const nodeModules = process.env.KTX_NODE_MODULES;
-    if (nodeModules) {
-      return require(join(nodeModules, "playwright"));
+    try {
+      return require("playwright-core");
+    } catch {
+      const nodeModules = process.env.KTX_NODE_MODULES;
+      if (nodeModules) {
+        try {
+          return require(join(nodeModules, "playwright"));
+        } catch {
+          return require(join(nodeModules, ".pnpm", "playwright-core@1.60.0", "node_modules", "playwright-core"));
+        }
+      }
+      throw error;
     }
-    throw error;
   }
 }
 

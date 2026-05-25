@@ -4,6 +4,14 @@ import { isTimeInRange } from "../time.js";
 import { parseCandidateFromText } from "./row-parser.js";
 import { labels, selectors } from "./selectors.js";
 
+const KOREAN_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+function formatKorailDateTime(date, time) {
+  const [year, month, day] = date.split("-").map(Number);
+  const weekday = KOREAN_WEEKDAYS[new Date(year, month - 1, day).getDay()];
+  return `${date}(${weekday}) ${time}`;
+}
+
 export class KorailPage {
   constructor(page, config, logger) {
     this.page = page;
@@ -43,13 +51,31 @@ export class KorailPage {
 
   async searchTrains() {
     const { trip } = this.config;
-    await this.page.locator(selectors.departureStation).fill(trip.departureStation);
-    await this.page.locator(selectors.arrivalStation).fill(trip.arrivalStation);
-    await this.page.locator(selectors.date).fill(trip.date);
-    await this.page.locator(selectors.departureTime).selectOption(trip.departureTimeFrom);
-    await this.page.locator(selectors.passengers).selectOption(String(trip.passengers));
+    if (trip.passengers !== 1) {
+      throw new Error("Passenger count selector is not calibrated yet; use passengers: 1");
+    }
+
+    await this.setInputValue(selectors.departureStation, trip.departureStation);
+    await this.setInputValue(selectors.arrivalStation, trip.arrivalStation);
+    await this.setInputValue(selectors.date, formatKorailDateTime(trip.date, trip.departureTimeFrom));
     await this.page.locator(selectors.searchButton).click();
     await this.page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  }
+
+  async setInputValue(selector, value) {
+    await this.page.locator(selector).waitFor({ state: "attached", timeout: 10000 });
+    await this.page.evaluate(
+      ({ selector: inputSelector, value: inputValue }) => {
+        const input = document.querySelector(inputSelector);
+        if (!input) {
+          throw new Error(`Input not found: ${inputSelector}`);
+        }
+        input.value = inputValue;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      { selector, value }
+    );
   }
 
   async scanCandidates() {
